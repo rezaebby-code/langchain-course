@@ -139,6 +139,29 @@ wheels = [
 ]
 
 [[package]]
+name = "hello-world"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "black" },
+    { name = "isort" },
+    { name = "langchain" },
+    { name = "langchain-ollama" },
+    { name = "langchain-openai" },
+    { name = "python-dotenv" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "black", specifier = ">=26.12.0" },
+    { name = "isort", specifier = ">=9.0.2" },
+    { name = "langchain", specifier = ">=1.7.0" },
+    { name = "langchain-ollama", specifier = ">=1.2.0" },
+    { name = "langchain-openai", specifier = ">=1.8.10" },
+    { name = "python-dotenv", specifier = ">=1.2.4" },
+]
+
+[[package]]
 name = "httpcore"
 version = "1.0.9"
 source = { registry = "https://pypi.org/simple" }
@@ -325,29 +348,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/d9/4b/bf36b942e66edc5431fca80d1530a57957fff819d6c3494fce8373d52493/langchain_core-1.9.5.tar.gz", hash = "sha256:85b500f1b685dcd2999b4a34e5764d46f2bcd51c8c1266e1157f61dc8169b7a2", size = 1040486, upload-time = "2026-12-14T21:09:32.574Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/7b/8f/1041557ebf6acb3a9e11e802216e2a79479a951409165fa11eb0f46a2b36/langchain_core-1.9.5-py3-none-any.whl", hash = "sha256:4547d020187d68b430185647b6ab07ae9005a422e42e4d7198b50b9e4e33be3f", size = 597468, upload-time = "2026-12-14T21:09:31.089Z" },
-]
-
-[[package]]
-name = "langchain-course"
-version = "0.1.0"
-source = { virtual = "." }
-dependencies = [
-    { name = "black" },
-    { name = "isort" },
-    { name = "langchain" },
-    { name = "langchain-ollama" },
-    { name = "langchain-openai" },
-    { name = "python-dotenv" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "black", specifier = ">=26.12.0" },
-    { name = "isort", specifier = ">=9.0.2" },
-    { name = "langchain", specifier = ">=1.7.0" },
-    { name = "langchain-ollama", specifier = ">=1.2.0" },
-    { name = "langchain-openai", specifier = ">=1.8.10" },
-    { name = "python-dotenv", specifier = ">=1.2.4" },
 ]
 
 [[package]]
