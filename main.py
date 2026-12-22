@@ -1,41 +1,48 @@
+import os
+
 from dotenv import load_dotenv
 from langchain_core.prompts import PromptTemplate
-from langchain_openai import ChatOpenAI
 from langchain_ollama import ChatOllama
+from langchain_openai import ChatOpenAI
 
 load_dotenv()
 
 
 def main():
     print("Hello from langchain-course!")
-    information = """
-    Elon Reeve Musk FRS (/ˈiːlɒn/ EE-lon; born June 28, 1971) is a businessman, known for his leadership of Tesla, SpaceX, X (formerly Twitter), and the Department of Government Efficiency (DOGE). Musk has been the wealthiest person in the world since 2021; as of May 2025, Forbes estimates his net worth to be US$424.7 billion.
 
-Born to a wealthy family in Pretoria, South Africa, Musk emigrated in 1989 to Canada. He received bachelor's degrees from the University of Pennsylvania in 1997 before moving to California, United States, to pursue business ventures. In 1995, Musk co-founded the software company Zip2. Following its sale in 1999, he co-founded X.com, an online payment company that later merged to form PayPal, which was acquired by eBay in 2002. That year, Musk also became an American citizen.
+    my_topic = """
+Between 1832 and 1839, the Scottish inventor Robert Anderson developed a crude electric carriage.[32]
 
-In 2002, Musk founded the space technology company SpaceX, becoming its CEO and chief engineer; the company has since led innovations in reusable rockets and commercial spaceflight. Musk joined the automaker Tesla as an early investor in 2004 and became its CEO and product architect in 2008; it has since become a leader in electric vehicles. In 2015, he co-founded OpenAI to advance artificial intelligence (AI) research but later left; growing discontent with the organization's direction and their leadership in the AI boom in the 2020s led him to establish xAI. In 2022, he acquired the social network Twitter, implementing significant changes and rebranding it as X in 2023. His other businesses include the neurotechnology company Neuralink, which he co-founded in 2016, and the tunneling company the Boring Company, which he founded in 2017.
+The following experimental electric cars appeared during the 1880s:
 
-Musk was the largest donor in the 2024 U.S. presidential election, and is a supporter of global far-right figures, causes, and political parties. In early 2025, he served as senior advisor to United States president Donald Trump and as the de facto head of DOGE. After a public feud with Trump, Musk left the Trump administration and announced he was creating his own political party, the America Party.
-
-Musk's political activities, views, and statements have made him a polarizing figure, especially following the COVID-19 pandemic. He has been criticized for making unscientific and misleading statements, including COVID-19 misinformation and promoting conspiracy theories, and affirming antisemitic, racist, and transphobic comments. His acquisition of Twitter was controversial due to a subsequent increase in hate speech and the spread of misinformation on the service. His role in the second Trump administration attracted public backlash, particularly in response to DOGE.
-    """
-
+In 1881, Gustave Trouvé presented an electric car driven by an improved Siemens motor at the Exposition internationale d'Électricité de Paris.[33]
+In 1882 Werner von Siemens presented the Electromote, the world's first trolleybus, in Berlin.
+In 1884, Thomas Parker built an electric car in Wolverhampton, England, using his own specially designed high-capacity rechargeable batteries, although the only documentation is a photograph from 1895.[34][35][36]
+In 1888, the German inventor Andreas Flocken designed the Flocken Elektrowagen, regarded as the first "real" electric car.[37][38][39]
+In 1890, William Morrison introduced the first practical electric car to the United States.[40]
+Electricity was among the preferred methods for automobile propulsion in the late 19th and early 20th centuries, providing a level of comfort and an ease of operation that could not be achieved by the era's internal combustion cars.[41] The electric vehicle fleet then peaked at approximately 30,000 vehicles.[42]
+"""
     summary_template = """
-    given the information {information} about a person I want you to create:
+    given the topic {topic} about an object I want you to create:
     1. A short summary
     2. two interesting facts about them
     """
-
     summary_prompt_template = PromptTemplate(
-        input_variables=["information"], template=summary_template
+        input_variables=["topic"], template=summary_template
     )
 
-    # llm = ChatOllama(temperature=0, model="gemma3:270m")
-    llm = ChatOpenAI(temperature=0, model="gpt-6.2-sol")
-    chain = summary_prompt_template | llm
+    llm = ChatOpenAI(temperature=0, model="gpt-4.1-mini")
+    #    llm = ChatOllama(temperature=0, model="qwen3.5:0.8b")
+    #    llm = ChatOllama(temperature=0, model="gemma3:270m")
 
-    response = chain.invoke(input={"information": information})
+    chain = summary_prompt_template | llm
+    response = chain.invoke(input={"topic": my_topic})
+
     print(response.content)
+    print(response.usage_metadata)
+    print(response.response_metadata)
+
 
 if __name__ == "__main__":
     main()
