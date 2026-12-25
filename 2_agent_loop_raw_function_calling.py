@@ -1,8 +1,5 @@
-
-from dotenv import load_dotenv
-
 import ollama
-
+from dotenv import load_dotenv
 from langsmith import traceable
 
 load_dotenv()
@@ -10,11 +7,12 @@ load_dotenv()
 MAX_ITERATIONS = 3
 
 MODEL = "qwen3:1.7b"
-#MODEL = "gpt-4o"
-#MODEL = "gpt-4o-mini"
-#MODEL = "gpt-4.1-mini"
+# MODEL = "gpt-4o"
+# MODEL = "gpt-4o-mini"
+# MODEL = "gpt-4.1-mini"
 
-#@tool
+
+# @tool
 @traceable(run_type="tool")
 def get_product_price(product: str) -> float:
     """Look up the price of a product in the catalog.
@@ -24,13 +22,14 @@ def get_product_price(product: str) -> float:
 
     Returns:
         float: price of the product
-    """    
+    """
     print(f"   >> Executing get_product_price(product='{product}')")
     prices = {"laptop": 1299.99, "headphones": 149.95, "keyboard": 89.50}
 
     return prices.get(product, 0)
-    
-#@tool
+
+
+# @tool
 @traceable(run_type="tool")
 def apply_discount(price: float, discount_tier: str) -> float:
     """Apply a discount tier to a price and return the final price.
@@ -39,19 +38,22 @@ def apply_discount(price: float, discount_tier: str) -> float:
     Args:
         price (float): price of the product before discount
         discount_tier (str): discount tier
-    
+
 
     Returns:
         float: price after the discount
-    
+
     """
-    print(f"   >> Executing apply_discount(price={price}), discount_tier='{discount_tier}'")
+    print(
+        f"   >> Executing apply_discount(price={price}), discount_tier='{discount_tier}'"
+    )
     discount_percentage = {"broznze": 5, "silver": 12, "gold": 23}
 
     discount = discount_percentage.get(discount_tier, 0)
     return round(price * (1 - discount / 100), 2)
 
-#@tool
+
+# @tool
 @traceable(run_type="tool")
 def check_stock(product: str) -> int:
     """Returns how many units of a product are in stock.
@@ -66,6 +68,7 @@ def check_stock(product: str) -> int:
     items_in_stock = {"laptop": 5, "headphones": 12, "keyboard": 0}
 
     return items_in_stock.get(product, 0)
+
 
 tools_for_llm = [
     {
@@ -99,7 +102,7 @@ tools_for_llm = [
                     },
                     "discount_tier": {
                         "type": "string",
-                        "description": "discount tier, e.g. 'bronze', 'silver', 'gold'"
+                        "description": "discount tier, e.g. 'bronze', 'silver', 'gold'",
                     },
                 },
                 "required": ["price", "discount_tier"],
@@ -116,13 +119,13 @@ tools_for_llm = [
                 "properties": {
                     "product": {
                         "type": "string",
-                        "description": "Name of the product, e.g. 'laptop', 'headphones', 'keyboard'"
+                        "description": "Name of the product, e.g. 'laptop', 'headphones', 'keyboard'",
                     },
                 },
                 "required": ["product"],
             },
         },
-    }
+    },
 ]
 
 # NOTE: Ollama can also auto-generate these schemas if you pass the functions
@@ -141,58 +144,63 @@ tools_for_llm = [
 #       """
 # We keep the manual JSON version here so you can see what @tool hides from you.
 
-# Helper" traced ollama call 
+
+# Helper" traced ollama call
 @traceable(name="Ollama Chat", run_type="llm")
 def ollama_chat_traced(messages):
     return ollama.chat(model=MODEL, tools=tools_for_llm, messages=messages)
 
-#‌ --- Agent Loop --- 
+
+# ‌ --- Agent Loop ---
+
 
 @traceable(name="LangChain Agent Loop")
-def run_agent(question:str):
+def run_agent(question: str):
     """Main loop which asks asks questions and returns the discounted price
 
     Args:
         question (str): User question
-    """    
+    """
 
-    tools_dict = {"get_product_price": get_product_price,
-                  "apply_discount": apply_discount,
-                  "check_stock": check_stock
+    tools_dict = {
+        "get_product_price": get_product_price,
+        "apply_discount": apply_discount,
+        "check_stock": check_stock,
     }
 
     print(f"Question: {question}")
-    print("=" *60)
+    print("=" * 60)
 
     messages = [
-        {"role": "system", 
-        "content": ("You are a helpful shopping assistant. "
-                    "You have access to a product catalog tool "
-                    "a discount tool " 
-                    "and a tool to check the number of items in stock.\n\n"
-                    "STRICT RULES - you must follow these exactly:\n" 
-                    "1. NEVER guess or assume any product price. " 
-                    "You MUST call get_product_price first to get the real price.\n" 
-                    "2. Only call apply_discount AFTER you have received " 
-                    "a price from get_product_price. Pass the excat price " 
-                    " returned by get_product_price - do NOT pass a made-up number.\n" 
-                    "3. NEVER calculate discounts yourself using math. " 
-                    "Always use the apply_discount tool.\n" 
-                    "4. If the user does not specify a discount tier, " 
-                    "ask them which tier to use - do NOT assume one."
-                    "5. If the product name is given in plural, use the singular form when calling tools."
-                    ),
+        {
+            "role": "system",
+            "content": (
+                "You are a helpful shopping assistant. "
+                "You have access to a product catalog tool "
+                "a discount tool "
+                "and a tool to check the number of items in stock.\n\n"
+                "STRICT RULES - you must follow these exactly:\n"
+                "1. NEVER guess or assume any product price. "
+                "You MUST call get_product_price first to get the real price.\n"
+                "2. Only call apply_discount AFTER you have received "
+                "a price from get_product_price. Pass the excat price "
+                " returned by get_product_price - do NOT pass a made-up number.\n"
+                "3. NEVER calculate discounts yourself using math. "
+                "Always use the apply_discount tool.\n"
+                "4. If the user does not specify a discount tier, "
+                "ask them which tier to use - do NOT assume one."
+                "5. If the product name is given in plural, use the singular form when calling tools."
+            ),
         },
         {"role": "user", "content": question},
     ]
 
-    for iteration in range(1, MAX_ITERATIONS + 1): 
+    for iteration in range(1, MAX_ITERATIONS + 1):
         print(f"\n--- Iteration {iteration} ---")
-        
+
         response = ollama_chat_traced(messages=messages)
         ai_message = response.message
 
-    
         tool_calls = ai_message.tool_calls
 
         # If no tool calls, this is the final answer
@@ -204,7 +212,7 @@ def run_agent(question:str):
         tool_call = tool_calls[0]
         tool_name = tool_call.function.name
         tool_args = tool_call.function.arguments
-   
+
         print(f"   [Tool Selected] {tool_name} with args: {tool_args}")
 
         tool_to_use = tools_dict.get(tool_name)
@@ -215,7 +223,6 @@ def run_agent(question:str):
 
         print(f"  [Tool Result] {observation}")
 
-    
         messages.append(ai_message)
         messages.append(
             {
@@ -224,11 +231,11 @@ def run_agent(question:str):
             }
         )
 
-
     print(f"ERROR: Max iterations reached without a final answer")
+
 
 if __name__ == "__main__":
     print("Hello LangChain Agent (.bind_tools)!")
     print()
-#    result = run_agent("What is the price of a laptop after applying a gold discount?")
+    #    result = run_agent("What is the price of a laptop after applying a gold discount?")
     result = run_agent("How many laptops are in stock?")
